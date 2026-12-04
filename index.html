@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unspoken — Tell me anything. I'll never know it was you.</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display) & Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0F17',
+            surface: '#131A26',
+            surfaceHover: '#1A2436',
+            crispBorder: '#1F2937',
+            emeraldAccent: '#10B981',
+            emeraldHover: '#059669',
+            amberAccent: '#F59E0B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #0B0F17;
+    }
+
+    body {
+      background-color: #0B0F17;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Obsidian Grid & Emerald Radial Glow */
+    .obsidian-hero-glow {
+      background:
+        radial-gradient(60% 45% at 50% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(11, 15, 23, 0) 75%);
+    }
+
+    /* Elevated Surface Card */
+    .u-card {
+      background-color: #131A26;
+      border: 1px solid #1F2937;
+      border-radius: 16px;
+    }
+
+    /* Primary Emerald Button */
+    .u-btn-primary {
+      background-color: #10B981;
+      color: #04130D;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.22);
+      transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+    }
+    .u-btn-primary:hover {
+      background-color: #34D399;
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.34);
+      transform: translateY(-1px);
+    }
+    .u-btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Secondary Surface Button */
+    .u-btn-secondary {
+      background-color: #1A2436;
+      border: 1px solid #2A374C;
+      color: #E5E7EB;
+      font-weight: 600;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+    .u-btn-secondary:hover {
+      background-color: #222F45;
+      border-color: #374863;
+    }
+    .u-btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Truth or Dare Card Flip */
+    .flip-scene {
+      perspective: 1000px;
+    }
+    .flip-card {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipping {
+      transform: rotateY(90deg) scale(0.96);
+    }
+
+    /* Custom Toggle Switch */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #F59E0B;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #F59E0B;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col bg-obsidian text-gray-100 selection:bg-emeraldAccent/30 selection:text-emerald-200">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[140] flex flex-col items-center gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- STICKY TOP NAVIGATION BAR                                 -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 w-full bg-obsidian/90 backdrop-blur-md border-b border-crispBorder">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+
+      <!-- Left: Unspoken Logo -->
+      <button id="nav-logo-btn" type="button" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-surface border border-crispBorder flex items-center justify-center group-hover:border-emeraldAccent/60 transition">
+          <!-- Minimalist Geometric Envelope / Mask Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="3" y="6" width="22" height="16" rx="4" stroke="#10B981" stroke-width="2.2"/>
+            <path d="M4.5 8.5L14 15L23.5 8.5" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14" cy="18.5" r="1.8" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div class="flex flex-col text-left">
+          <span class="font-display font-extrabold text-lg tracking-tight text-white leading-none">Unspoken</span>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-emeraldAccent/90 leading-tight mt-0.5">Anonymous</span>
+        </div>
+      </button>
+
+      <!-- Center: Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Main Navigation">
+        <button type="button" data-nav="home" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-surface transition">Home</button>
+        <button type="button" data-nav="games" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-surface transition">Games</button>
+        <button type="button" data-nav="ig-guide" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-surface transition">IG Story Guide</button>
+        <button type="button" data-nav="faq" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-surface transition">FAQ</button>
+      </nav>
+
+      <!-- Right: Dynamic Auth / Account Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Logged Out Buttons -->
+        <div id="nav-auth-out" class="flex items-center gap-2">
+          <button id="btn-nav-login" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-surface border border-transparent hover:border-crispBorder transition">
+            Login
+          </button>
+          <button id="btn-nav-signup" type="button"
+            class="px-4 py-2 rounded-xl u-btn-primary text-xs sm:text-sm">
+            Create Link
+          </button>
+        </div>
+
+        <!-- Logged In Buttons -->
+        <div id="nav-auth-in" class="hidden items-center gap-2">
+          <button id="btn-nav-board" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-crispBorder text-xs sm:text-sm font-semibold text-white transition">
+            <span class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
+            <span>My Board</span>
+            <span id="nav-unread-badge" class="hidden px-1.5 py-0.5 rounded-md bg-emeraldAccent text-obsidian text-[11px] font-extrabold leading-none">0</span>
+          </button>
+          <button id="btn-nav-profile" type="button"
+            class="px-3 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-crispBorder text-xs sm:text-sm font-semibold text-gray-300 hover:text-white transition">
+            Profile
+          </button>
+          <button id="btn-nav-logout" type="button" title="Logout"
+            class="p-2 rounded-xl bg-surface hover:bg-red-500/15 border border-crispBorder hover:border-red-500/40 text-gray-400 hover:text-red-400 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Secondary Nav Bar -->
+    <div class="md:hidden border-t border-crispBorder/80 bg-obsidian/95 px-3 py-1.5 flex items-center justify-around text-xs font-medium text-gray-400">
+      <button type="button" data-nav="home" class="nav-link py-1.5 px-2.5 rounded-lg hover:text-white">Home</button>
+      <button type="button" data-nav="games" class="nav-link py-1.5 px-2.5 rounded-lg hover:text-white">Games</button>
+      <button type="button" data-nav="ig-guide" class="nav-link py-1.5 px-2.5 rounded-lg hover:text-white">IG Guide</button>
+      <button type="button" data-nav="faq" class="nav-link py-1.5 px-2.5 rounded-lg hover:text-white">FAQ</button>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT AREA                                         -->
+  <!-- ========================================================= -->
+  <main class="flex-1 w-full">
+
+    <!-- ======================================================= -->
+    <!-- VIEW 1: LANDING / HOME VIEW                             -->
+    <!-- ======================================================= -->
+    <section id="view-home" class="obsidian-hero-glow animate-in">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 space-y-20">
+
+        <!-- HERO SECTION -->
+        <div class="text-center max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-crispBorder text-xs font-semibold text-gray-300 mb-6">
+            <span class="w-2 h-2 rounded-full bg-emeraldAccent animate-pulse"></span>
+            <span>100% Anonymous • Real-Time Inbox • Built-In Safety</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+            Tell me anything.<br />
+            <span class="text-emeraldAccent">I'll never know it was you.</span>
+          </h1>
+
+          <p class="mt-5 text-sm sm:text-base text-gray-400 leading-relaxed max-w-xl mx-auto">
+            Claim your personal Unspoken link in seconds, share it on Instagram Stories or WhatsApp, and receive honest anonymous messages with full control over your board.
+          </p>
+
+          <!-- Primary CTA Buttons -->
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="btn-hero-create" type="button"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-xl u-btn-primary text-sm sm:text-base inline-flex items-center justify-center gap-2">
+              <span>Create Your Free Link</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button id="btn-hero-demo" type="button"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-xl u-btn-secondary text-sm sm:text-base inline-flex items-center justify-center gap-2">
+              <span class="text-amberAccent">⚡</span>
+              <span>Try Instant Demo</span>
+            </button>
+          </div>
+
+          <!-- Quick Username Lookup Box -->
+          <div class="mt-10 max-w-md mx-auto u-card p-3.5">
+            <form id="home-lookup-form" class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 font-semibold text-sm">@</span>
+                <input id="home-lookup-input" type="text" maxlength="24" autocomplete="off"
+                  placeholder="Enter a username to message..."
+                  class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emeraldAccent transition" />
+              </div>
+              <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-surfaceHover hover:bg-emeraldAccent/15 border border-crispBorder hover:border-emeraldAccent/50 text-emeraldAccent font-bold text-sm transition whitespace-nowrap">
+                Send Secret
+              </button>
+            </form>
+            <p class="text-[11px] text-gray-500 mt-2 text-left px-1">
+              Tip: Try messaging <button type="button" id="btn-try-sample-user" class="text-amberAccent hover:underline font-semibold">@unspoken_demo</button> or create your own handle.
+            </p>
+          </div>
+        </div>
+
+        <!-- HOW IT WORKS (3-STEP CARDS) -->
+        <div>
+          <div class="text-center mb-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-amberAccent">Simple &amp; Fast</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1.5">How Unspoken Works</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="u-card p-6 hover:border-emeraldAccent/40 transition">
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-display text-xs font-extrabold tracking-wider text-emeraldAccent bg-emeraldAccent/10 border border-emeraldAccent/20 px-2.5 py-1 rounded-lg">STEP 01</span>
+                <span class="text-xl" aria-hidden="true">🔗</span>
+              </div>
+              <h3 class="font-display text-base font-bold text-white">Claim Your Handle</h3>
+              <p class="text-sm text-gray-400 mt-2 leading-relaxed">
+                Pick a unique username and customize your prompt question. Your private board is ready in under 30 seconds.
+              </p>
+            </div>
+
+            <div class="u-card p-6 hover:border-emeraldAccent/40 transition">
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-display text-xs font-extrabold tracking-wider text-amberAccent bg-amberAccent/10 border border-amberAccent/20 px-2.5 py-1 rounded-lg">STEP 02</span>
+                <span class="text-xl" aria-hidden="true">📲</span>
+              </div>
+              <h3 class="font-display text-base font-bold text-white">Share Your Link</h3>
+              <p class="text-sm text-gray-400 mt-2 leading-relaxed">
+                Drop your <code class="text-emeraldAccent text-xs">?u=username</code> link on Instagram Stories, WhatsApp Status, or group chats.
+              </p>
+            </div>
+
+            <div class="u-card p-6 hover:border-emeraldAccent/40 transition">
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-display text-xs font-extrabold tracking-wider text-emeraldAccent bg-emeraldAccent/10 border border-emeraldAccent/20 px-2.5 py-1 rounded-lg">STEP 03</span>
+                <span class="text-xl" aria-hidden="true">🖼️</span>
+              </div>
+              <h3 class="font-display text-base font-bold text-white">Read &amp; Share Cards</h3>
+              <p class="text-sm text-gray-400 mt-2 leading-relaxed">
+                Receive anonymous replies in real time, export high-res PNG Story Cards, and pause or delete messages anytime.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXPANDABLE FAQ SECTION -->
+        <div id="faq-section" class="max-w-3xl mx-auto">
+          <div class="text-center mb-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-emeraldAccent">Privacy &amp; Safety</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1.5">Frequently Asked Questions</h2>
+          </div>
+
+          <div class="space-y-3" id="faq-accordion">
+            <!-- FAQ Item 1 -->
+            <div class="u-card overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between text-left gap-4 hover:bg-surfaceHover/60 transition">
+                <span class="font-semibold text-sm sm:text-base text-white">Is Unspoken truly anonymous?</span>
+                <span class="faq-icon text-emeraldAccent font-bold text-lg transition-transform">+</span>
+              </button>
+              <div class="faq-body hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-crispBorder/60 pt-3">
+                Yes. Senders never need an account, email, or name to submit a message. We do not display any sender identity on your board, so friends can share honest thoughts freely.
+              </div>
+            </div>
+
+            <!-- FAQ Item 2 -->
+            <div class="u-card overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between text-left gap-4 hover:bg-surfaceHover/60 transition">
+                <span class="font-semibold text-sm sm:text-base text-white">What safety controls do I have over my board?</span>
+                <span class="faq-icon text-emeraldAccent font-bold text-lg transition-transform">+</span>
+              </button>
+              <div class="faq-body hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-crispBorder/60 pt-3">
+                You are always in complete control. You can delete individual messages with a single click, toggle <strong class="text-amberAccent">Pause Incoming Messages</strong> from your Profile &amp; Safety page whenever you want a break, change your password, or permanently delete your account at any time.
+              </div>
+            </div>
+
+            <!-- FAQ Item 3 -->
+            <div class="u-card overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between text-left gap-4 hover:bg-surfaceHover/60 transition">
+                <span class="font-semibold text-sm sm:text-base text-white">What should I do if someone sends abusive messages?</span>
+                <span class="faq-icon text-emeraldAccent font-bold text-lg transition-transform">+</span>
+              </button>
+              <div class="faq-body hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-crispBorder/60 pt-3">
+                Delete the message immediately from your board and consider toggling <strong class="text-amberAccent">Pause Incoming Messages</strong> in your Profile settings. If harassment persists, you can permanently delete your board and create a new handle for trusted friends only. For serious threats, always contact local authorities.
+              </div>
+            </div>
+
+            <!-- FAQ Item 4 -->
+            <div class="u-card overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between text-left gap-4 hover:bg-surfaceHover/60 transition">
+                <span class="font-semibold text-sm sm:text-base text-white">How do I delete my account permanently?</span>
+                <span class="faq-icon text-emeraldAccent font-bold text-lg transition-transform">+</span>
+              </button>
+              <div class="faq-body hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-crispBorder/60 pt-3">
+                Go to your <strong class="text-white">Profile</strong> page, scroll to the Danger Zone, and click <strong class="text-red-400">Delete Account</strong>. Once confirmed, your profile and every anonymous message on your board are permanently erased.
+              </div>
+            </div>
+
+            <!-- FAQ Item 5 -->
+            <div class="u-card overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between text-left gap-4 hover:bg-surfaceHover/60 transition">
+                <span class="font-semibold text-sm sm:text-base text-white">How do I add my Unspoken link to Instagram Stories?</span>
+                <span class="faq-icon text-emeraldAccent font-bold text-lg transition-transform">+</span>
+              </button>
+              <div class="faq-body hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-crispBorder/60 pt-3">
+                Copy your link from My Board, start a new Instagram Story, tap the Sticker tray, pick the <strong class="text-white">Link</strong> sticker, and paste your URL. You can also open our full visual <button type="button" data-nav="ig-guide" class="nav-link text-emeraldAccent font-semibold hover:underline">IG Story Guide</button>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM CTA BANNER -->
+        <div class="u-card p-8 sm:p-10 text-center relative overflow-hidden border-emeraldAccent/30">
+          <div class="relative z-10 max-w-xl mx-auto">
+            <span class="inline-block px-3 py-1 rounded-full bg-amberAccent/10 border border-amberAccent/30 text-amberAccent text-xs font-bold mb-3">
+              Free Forever
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Ready to Hear the Truth?</h2>
+            <p class="text-sm sm:text-base text-gray-400 mt-2.5">
+              Create your anonymous link in seconds and see what your friends really want to tell you.
+            </p>
+            <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+              <button id="btn-bottom-cta" type="button" class="px-7 py-3.5 rounded-xl u-btn-primary text-sm sm:text-base">
+                Create Your Free Link →
+              </button>
+              <button type="button" data-nav="games" class="nav-link px-6 py-3.5 rounded-xl u-btn-secondary text-sm sm:text-base">
+                Explore Mini-Games
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 2: MY BOARD (REAL-TIME INBOX)                      -->
+    <!-- ======================================================= -->
+    <section id="view-board" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6 animate-in">
+
+      <!-- Top Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 id="board-display-name" class="font-display text-2xl sm:text-3xl font-extrabold text-white">My Board</h1>
+            <span id="board-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30">
+              Active
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400 mt-1">
+            Handle: <span id="board-username-label" class="font-mono font-semibold text-gray-200">@username</span>
+            <span class="mx-2 text-gray-600">•</span>
+            <span id="board-sync-label" class="text-emeraldAccent">Live sync enabled</span>
+          </p>
+        </div>
+
+        <button id="btn-board-to-profile" type="button" class="u-btn-secondary px-4 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2 self-start sm:self-auto">
+          <span>⚙️</span>
+          <span>Profile &amp; Safety</span>
+        </button>
+      </div>
+
+      <!-- Share Link Card -->
+      <div class="u-card p-5 sm:p-6 border-emeraldAccent/25">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-display text-base font-bold text-white">Your Anonymous Share Link</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Prompt: <span id="board-prompt-preview" class="text-gray-200 italic">"Ask me anything anonymously..."</span></p>
+          </div>
+          <button type="button" data-nav="ig-guide" class="nav-link text-xs font-semibold text-amberAccent hover:underline self-start sm:self-auto">
+            How to add to IG Story →
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="board-share-url" type="text" readonly
+            class="flex-1 px-4 py-3 rounded-xl bg-obsidian border border-crispBorder font-mono text-xs sm:text-sm text-emeraldAccent focus:outline-none" />
+          <button id="btn-copy-link" type="button" class="px-5 py-3 rounded-xl u-btn-primary text-xs sm:text-sm whitespace-nowrap">
+            Copy Link
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+          <button id="btn-share-wa" type="button"
+            class="py-2.5 px-4 rounded-xl bg-emeraldAccent/10 hover:bg-emeraldAccent/20 border border-emeraldAccent/30 text-emeraldAccent font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span>💬</span> Share to WhatsApp
+          </button>
+          <button id="btn-preview-link" type="button"
+            class="py-2.5 px-4 rounded-xl bg-amberAccent/10 hover:bg-amberAccent/20 border border-amberAccent/30 text-amberAccent font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span>👁️</span> Preview / Test My Link
+          </button>
+        </div>
+      </div>
+
+      <!-- Inbox Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex items-center gap-2">
+          <h2 class="font-display text-lg font-bold text-white">
+            Messages <span id="board-msg-total" class="text-gray-400 font-semibold text-sm">(0)</span>
+          </h2>
+        </div>
+
+        <div class="inline-flex p-1 rounded-xl bg-surface border border-crispBorder text-xs font-semibold">
+          <button id="filter-all-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emeraldAccent text-obsidian font-bold transition">All</button>
+          <button id="filter-unread-btn" type="button" class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition">Unread</button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="board-empty-state" class="u-card p-10 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-obsidian border border-crispBorder flex items-center justify-center text-2xl mb-4">
+          ✉️
+        </div>
+        <h3 class="font-display text-lg font-bold text-white">No anonymous messages yet</h3>
+        <p class="text-sm text-gray-400 mt-1.5 max-w-md mx-auto">
+          Share your link on Instagram or WhatsApp, or click <strong class="text-amberAccent">Preview / Test My Link</strong> above to send yourself a test message right now.
+        </p>
+      </div>
+
+      <!-- Messages Grid -->
+      <div id="board-messages-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 3: PROFILE & SAFETY PAGE                           -->
+    <!-- ======================================================= -->
+    <section id="view-profile" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6 animate-in">
+
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-white">Profile &amp; Safety</h1>
+          <p class="text-xs sm:text-sm text-gray-400 mt-0.5">Manage your board settings, privacy controls, and password.</p>
+        </div>
+        <button id="btn-profile-back" type="button" class="u-btn-secondary px-4 py-2 rounded-xl text-xs sm:text-sm">
+          ← My Board
+        </button>
+      </div>
+
+      <!-- 1. Display Name & Prompt Settings -->
+      <div class="u-card p-6 space-y-5">
+        <h2 class="font-display text-base font-bold text-emeraldAccent">Board Identity &amp; Prompt</h2>
+
+        <form id="profile-identity-form" class="space-y-4">
+          <div>
+            <label for="prof-display-name" class="block text-xs font-semibold text-gray-300 mb-1.5">Display Name</label>
+            <input id="prof-display-name" type="text" required maxlength="30"
+              class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+          </div>
+
+          <div>
+            <label for="prof-prompt" class="block text-xs font-semibold text-gray-300 mb-1.5">Custom Prompt Question</label>
+            <textarea id="prof-prompt" rows="2" maxlength="120" required
+              class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent resize-none"></textarea>
+            <!-- Quick Preset Chips -->
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" class="prompt-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-crispBorder text-[11px] text-gray-300 transition">Ask me anything anonymously...</button>
+              <button type="button" class="prompt-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-crispBorder text-[11px] text-gray-300 transition">What's your honest first impression of me?</button>
+              <button type="button" class="prompt-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-surfaceHover border border-crispBorder text-[11px] text-gray-300 transition">Tell me a secret you've never told anyone.</button>
+            </div>
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 rounded-xl u-btn-primary text-sm">
+            Save Changes
+          </button>
+        </form>
+      </div>
+
+      <!-- 2. Safety Control: Pause Incoming Messages -->
+      <div class="u-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-amberAccent/25">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-amberAccent text-lg">🛡️</span>
+            <h2 class="font-display text-base font-bold text-white">Pause Incoming Messages</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400 mt-1 max-w-lg">
+            Temporarily stop anyone from submitting new anonymous messages to your link. You can re-enable messages anytime.
+          </p>
+        </div>
+
+        <label class="inline-flex items-center cursor-pointer self-start sm:self-center shrink-0">
+          <input id="toggle-pause-messages" type="checkbox" class="sr-only peer" />
+          <div class="relative w-12 h-7 bg-obsidian border border-crispBorder rounded-full peer peer-checked:bg-amberAccent/90 peer-checked:border-amberAccent transition-colors after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          <span id="pause-toggle-text" class="ml-2.5 text-xs font-bold text-gray-300 w-14">Active</span>
+        </label>
+      </div>
+
+      <!-- 3. Change Password -->
+      <div class="u-card p-6 space-y-4">
+        <h2 class="font-display text-base font-bold text-white">Change Password</h2>
+        <form id="profile-password-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="prof-curr-pass" class="block text-xs font-semibold text-gray-300 mb-1.5">Current Password</label>
+            <input id="prof-curr-pass" type="password" required
+              class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+          </div>
+          <div>
+            <label for="prof-new-pass" class="block text-xs font-semibold text-gray-300 mb-1.5">New Password (min 4 chars)</label>
+            <input id="prof-new-pass" type="password" required minlength="4" maxlength="32"
+              class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+          </div>
+          <div>
+            <label for="prof-confirm-pass" class="block text-xs font-semibold text-gray-300 mb-1.5">Confirm New Password</label>
+            <input id="prof-confirm-pass" type="password" required minlength="4" maxlength="32"
+              class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl u-btn-secondary text-sm">
+              Update Password
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 4. Danger Zone: Delete Account -->
+      <div class="rounded-2xl bg-red-950/20 border border-red-500/30 p-6">
+        <h2 class="font-display text-base font-bold text-red-400">Danger Zone — Delete Account</h2>
+        <p class="text-xs sm:text-sm text-gray-400 mt-1.5 leading-relaxed">
+          Permanently erase your Unspoken handle, profile, and every anonymous message on your board. This action cannot be undone.
+        </p>
+        <button id="btn-open-delete-modal" type="button"
+          class="mt-4 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+          Delete Account Permanently
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 4: PUBLIC ANONYMOUS SEND VIEW (?u=<username>)      -->
+    <!-- ======================================================= -->
+    <section id="view-send" class="hidden max-w-xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6 animate-in">
+
+      <!-- Composer Card -->
+      <div id="send-composer-card" class="u-card overflow-hidden border-emeraldAccent/30">
+        <!-- Recipient Header -->
+        <div class="p-6 bg-surfaceHover/60 border-b border-crispBorder flex items-center gap-4">
+          <div id="send-avatar" class="w-14 h-14 rounded-2xl bg-emeraldAccent/15 border border-emeraldAccent/40 text-emeraldAccent font-display font-extrabold text-xl flex items-center justify-center shrink-0">
+            U
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="send-display-name" class="font-display text-lg sm:text-xl font-extrabold text-white truncate">Recipient</h1>
+              <span class="px-2 py-0.5 rounded-md bg-obsidian border border-crispBorder text-[11px] font-mono text-gray-400" id="send-username">@user</span>
+            </div>
+            <p id="send-prompt-text" class="text-sm text-emeraldAccent/95 font-medium mt-1">
+              Ask me anything anonymously...
+            </p>
+          </div>
+        </div>
+
+        <!-- Active Form Body -->
+        <div id="send-active-body" class="p-6 space-y-4">
+          <div>
+            <label for="send-message-input" class="sr-only">Write your anonymous message</label>
+            <textarea id="send-message-input" rows="4" maxlength="300"
+              placeholder="Write your secret message here... They will never know it was you."
+              class="w-full p-4 rounded-xl bg-obsidian border border-crispBorder text-sm sm:text-base text-white placeholder-gray-500 focus:outline-none focus:border-emeraldAccent resize-none transition"></textarea>
+
+            <div class="flex items-center justify-between mt-2.5">
+              <button id="btn-random-prompt" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian hover:bg-surfaceHover border border-crispBorder text-xs font-semibold text-amberAccent transition active:scale-95">
+                <span>🎲</span> Random Question
+              </button>
+              <span id="send-char-counter" class="text-xs font-mono text-gray-500">0 / 300</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-obsidian/80 border border-crispBorder text-xs text-gray-400">
+            <span class="text-emeraldAccent">🔒</span>
+            <span>100% Anonymous — no account, name, or identity is attached.</span>
+          </div>
+
+          <button id="btn-submit-secret" type="button" class="w-full py-3.5 rounded-xl u-btn-primary text-sm sm:text-base">
+            Send Anonymously →
+          </button>
+        </div>
+
+        <!-- Paused Notice Body -->
+        <div id="send-paused-body" class="hidden p-8 text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amberAccent/15 border border-amberAccent/30 text-amberAccent flex items-center justify-center text-2xl">
+            ⏸️
+          </div>
+          <h2 class="font-display text-lg font-bold text-white">Messages Are Currently Paused</h2>
+          <p class="text-sm text-gray-400 max-w-sm mx-auto">
+            This user has temporarily paused incoming anonymous messages for privacy. Check back later!
+          </p>
+        </div>
+      </div>
+
+      <!-- Sent Confirmation Card -->
+      <div id="send-success-card" class="hidden u-card p-8 text-center space-y-4 animate-in border-emeraldAccent/40">
+        <div class="w-16 h-16 mx-auto rounded-full bg-emeraldAccent/15 border border-emeraldAccent/40 text-emeraldAccent flex items-center justify-center text-3xl">
+          ✓
+        </div>
+        <h2 class="font-display text-2xl font-extrabold text-white">Delivered Anonymously!</h2>
+        <p class="text-sm text-gray-400 max-w-sm mx-auto">
+          Your unspoken message is now on <strong id="sent-recipient-label" class="text-emeraldAccent">@user</strong>'s board. They'll never know it was you.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <button id="btn-send-another" type="button" class="px-5 py-3 rounded-xl u-btn-secondary text-sm">
+            Send Another Message
+          </button>
+          <button id="btn-get-own-link" type="button" class="px-5 py-3 rounded-xl u-btn-primary text-sm">
+            Create Your Own Link →
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button id="btn-send-go-home" type="button" class="text-xs font-semibold text-gray-400 hover:text-emeraldAccent transition">
+          ← Back to Unspoken Home
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 5: INTERACTIVE MINI-GAMES HUB                      -->
+    <!-- ======================================================= -->
+    <section id="view-games" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6 animate-in">
+
+      <div class="text-center max-w-xl mx-auto">
+        <span class="text-xs font-bold uppercase tracking-widest text-amberAccent">Social Mini-Games</span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Unspoken Games Hub</h1>
+        <p class="text-sm text-gray-400 mt-1.5">Test your friendships, spin Truth or Dare, or check your compatibility score.</p>
+      </div>
+
+      <!-- Game Selector Tabs -->
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" data-game-tab="friendship" class="game-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emeraldAccent text-obsidian transition">
+          🤝 Friendship Test
+        </button>
+        <button type="button" data-game-tab="truth" class="game-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-surface border border-crispBorder text-gray-300 hover:text-white transition">
+          🔥 Truth or Dare
+        </button>
+        <button type="button" data-game-tab="love" class="game-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-surface border border-crispBorder text-gray-300 hover:text-white transition">
+          💘 Love Calculator
+        </button>
+      </div>
+
+      <!-- ....................................................... -->
+      <!-- GAME 1: FRIENDSHIP TEST                                 -->
+      <!-- ....................................................... -->
+      <div id="game-panel-friendship" class="u-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-crispBorder pb-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-white">Friendship Test</h2>
+            <p class="text-xs sm:text-sm text-gray-400">Create a 5-question quiz about yourself or play a challenge.</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-obsidian border border-crispBorder text-xs font-bold self-start">
+            <button id="ft-mode-play" type="button" class="px-3.5 py-1.5 rounded-lg bg-emeraldAccent text-obsidian">Play Quiz</button>
+            <button id="ft-mode-create" type="button" class="px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white">Create Quiz</button>
+          </div>
+        </div>
+
+        <!-- Play Mode -->
+        <div id="ft-play-section" class="space-y-5">
+          <!-- Code Loader -->
+          <div id="ft-start-screen" class="space-y-4">
+            <div class="p-4 rounded-xl bg-obsidian border border-crispBorder flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-white">Ready-to-Play: Unspoken Bestie Challenge</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Test how well you think like a true best friend in 5 quick questions.</p>
+              </div>
+              <button id="btn-ft-play-default" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl u-btn-primary text-xs sm:text-sm whitespace-nowrap">
+                Start Challenge →
+              </button>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian border border-crispBorder space-y-2.5">
+              <label for="ft-code-input" class="block text-xs font-semibold text-gray-300">Have a friend's Quiz Code?</label>
+              <form id="ft-load-code-form" class="flex gap-2">
+                <input id="ft-code-input" type="text" maxlength="10" placeholder="e.g. FR8K2A"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface border border-crispBorder text-xs sm:text-sm font-mono uppercase text-white focus:outline-none focus:border-emeraldAccent" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl u-btn-secondary text-xs sm:text-sm">Load Quiz</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Active Quiz Runner -->
+          <div id="ft-runner" class="hidden space-y-5">
+            <div class="flex items-center justify-between text-xs font-semibold text-gray-400">
+              <span id="ft-quiz-title" class="text-emeraldAccent">Bestie Challenge</span>
+              <span id="ft-progress-label">Question 1 / 5</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-obsidian overflow-hidden">
+              <div id="ft-progress-bar" class="h-full bg-emeraldAccent transition-all duration-300" style="width: 20%"></div>
+            </div>
+            <h3 id="ft-question-text" class="font-display text-lg font-bold text-white"></h3>
+            <div id="ft-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Quiz Result Card -->
+          <div id="ft-result" class="hidden text-center space-y-4 py-4">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-emeraldAccent/15 border-2 border-emeraldAccent text-emeraldAccent font-display text-3xl font-extrabold" id="ft-score-circle">
+              80%
+            </div>
+            <h3 id="ft-result-title" class="font-display text-xl font-extrabold text-white">Certified Ride-or-Die!</h3>
+            <p id="ft-result-desc" class="text-sm text-gray-400 max-w-md mx-auto"></p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button id="btn-ft-restart" type="button" class="px-5 py-2.5 rounded-xl u-btn-secondary text-sm">Play Again</button>
+              <button id="btn-ft-switch-create" type="button" class="px-5 py-2.5 rounded-xl u-btn-primary text-sm">Make Your Own Quiz</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create Mode -->
+        <div id="ft-create-section" class="hidden space-y-5">
+          <form id="ft-create-form" class="space-y-5">
+            <div>
+              <label for="ft-creator-name" class="block text-xs font-semibold text-gray-300 mb-1.5">Your Name</label>
+              <input id="ft-creator-name" type="text" required maxlength="24" placeholder="e.g. Maya"
+                class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+            </div>
+            <div id="ft-create-questions" class="space-y-4">
+              <!-- Populated by JS -->
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl u-btn-primary text-sm">
+              Generate Shareable Quiz Code →
+            </button>
+          </form>
+
+          <!-- Generated Code Box -->
+          <div id="ft-created-box" class="hidden p-5 rounded-xl bg-emeraldAccent/10 border border-emeraldAccent/30 text-center space-y-3">
+            <p class="text-xs font-bold uppercase tracking-wider text-emeraldAccent">Your Friendship Quiz is Live!</p>
+            <div id="ft-generated-code" class="font-mono text-3xl font-extrabold text-white tracking-widest">------</div>
+            <p class="text-xs text-gray-300">Share this code with your friends and tell them to load it in the Friendship Test.</p>
+            <div class="flex justify-center gap-2.5 pt-1">
+              <button id="btn-ft-copy-code" type="button" class="px-4 py-2 rounded-xl u-btn-primary text-xs">Copy Code</button>
+              <button id="btn-ft-play-own" type="button" class="px-4 py-2 rounded-xl u-btn-secondary text-xs">Test It Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ....................................................... -->
+      <!-- GAME 2: TRUTH OR DARE                                   -->
+      <!-- ....................................................... -->
+      <div id="game-panel-truth" class="hidden u-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-bold text-white">Truth or Dare</h2>
+            <p class="text-xs sm:text-sm text-gray-400">Pick a vibe, flip a card, or add your own custom dare.</p>
+          </div>
+          <!-- Category Pills -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-tod-cat="classic" class="tod-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amberAccent text-obsidian">Classic</button>
+            <button type="button" data-tod-cat="deep" class="tod-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-obsidian border border-crispBorder text-gray-300">Deep</button>
+            <button type="button" data-tod-cat="funny" class="tod-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-obsidian border border-crispBorder text-gray-300">Funny</button>
+          </div>
+        </div>
+
+        <!-- Interactive Flip Card -->
+        <div class="flip-scene">
+          <div id="tod-card" class="flip-card min-h-[210px] rounded-2xl bg-obsidian border border-crispBorder p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+            <span id="tod-card-badge" class="px-3 py-1 rounded-full bg-surface border border-crispBorder text-[11px] font-bold uppercase tracking-widest text-amberAccent mb-4">
+              Ready to Play
+            </span>
+            <p id="tod-card-text" class="font-display text-lg sm:text-2xl font-bold text-white leading-snug max-w-lg">
+              Choose Truth, Dare, or Random below to draw your first card!
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-3 gap-3">
+          <button id="btn-tod-truth" type="button" class="py-3 rounded-xl bg-emeraldAccent/15 hover:bg-emeraldAccent/25 border border-emeraldAccent/40 text-emeraldAccent font-bold text-sm transition active:scale-95">
+            Truth
+          </button>
+          <button id="btn-tod-dare" type="button" class="py-3 rounded-xl bg-amberAccent/15 hover:bg-amberAccent/25 border border-amberAccent/40 text-amberAccent font-bold text-sm transition active:scale-95">
+            Dare
+          </button>
+          <button id="btn-tod-random" type="button" class="py-3 rounded-xl u-btn-secondary text-sm">
+            🎲 Random
+          </button>
+        </div>
+
+        <!-- Add Custom Dare/Truth -->
+        <form id="tod-custom-form" class="pt-4 border-t border-crispBorder flex flex-col sm:flex-row gap-2">
+          <select id="tod-custom-type" class="px-3 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-xs font-semibold text-gray-200 focus:outline-none focus:border-emeraldAccent">
+            <option value="dare">Custom Dare</option>
+            <option value="truth">Custom Truth</option>
+          </select>
+          <input id="tod-custom-input" type="text" required maxlength="140" placeholder="Add your own dare or truth to the deck..."
+            class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emeraldAccent" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl u-btn-primary text-xs sm:text-sm whitespace-nowrap">
+            + Add to Deck
+          </button>
+        </form>
+      </div>
+
+      <!-- ....................................................... -->
+      <!-- GAME 3: LOVE CALCULATOR                                 -->
+      <!-- ....................................................... -->
+      <div id="game-panel-love" class="hidden u-card p-6 sm:p-8 space-y-6">
+        <div class="text-center">
+          <h2 class="font-display text-xl font-bold text-white">Love &amp; Vibe Calculator</h2>
+          <p class="text-xs sm:text-sm text-gray-400 mt-1">Enter two names for a deterministic compatibility breakdown.</p>
+        </div>
+
+        <form id="love-calc-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+          <input id="love-name-1" type="text" required maxlength="30" placeholder="First Name"
+            class="px-4 py-3 rounded-xl bg-obsidian border border-crispBorder text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emeraldAccent" />
+          <input id="love-name-2" type="text" required maxlength="30" placeholder="Second Name"
+            class="px-4 py-3 rounded-xl bg-obsidian border border-crispBorder text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emeraldAccent" />
+          <button type="submit" class="sm:col-span-2 py-3 rounded-xl u-btn-primary text-sm">
+            Calculate Compatibility →
+          </button>
+        </form>
+
+        <!-- Result Panel -->
+        <div id="love-result-box" class="hidden max-w-xl mx-auto p-6 rounded-2xl bg-obsidian border border-crispBorder space-y-5 animate-in">
+          <div class="flex items-center justify-between">
+            <span id="love-pair-label" class="text-sm font-bold text-gray-300">Alex + Sam</span>
+            <span id="love-verdict-badge" class="px-2.5 py-1 rounded-lg bg-amberAccent/15 text-amberAccent text-xs font-bold">Power Duo</span>
+          </div>
+
+          <div class="text-center">
+            <div id="love-score-num" class="font-display text-5xl font-extrabold text-emeraldAccent">0%</div>
+            <div class="w-full h-3 rounded-full bg-surface border border-crispBorder overflow-hidden mt-3">
+              <div id="love-progress-bar" class="h-full bg-gradient-to-r from-emeraldAccent to-amberAccent transition-all duration-700" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 3-Metric Breakdown -->
+          <div class="grid grid-cols-3 gap-3 text-center pt-1">
+            <div class="p-3 rounded-xl bg-surface border border-crispBorder">
+              <div class="text-[11px] font-semibold text-gray-400">Trust</div>
+              <div id="love-metric-trust" class="font-display text-lg font-extrabold text-white mt-0.5">0%</div>
+            </div>
+            <div class="p-3 rounded-xl bg-surface border border-crispBorder">
+              <div class="text-[11px] font-semibold text-gray-400">Vibe</div>
+              <div id="love-metric-vibe" class="font-display text-lg font-extrabold text-emeraldAccent mt-0.5">0%</div>
+            </div>
+            <div class="p-3 rounded-xl bg-surface border border-crispBorder">
+              <div class="text-[11px] font-semibold text-gray-400">Chaos</div>
+              <div id="love-metric-chaos" class="font-display text-lg font-extrabold text-amberAccent mt-0.5">0%</div>
+            </div>
+          </div>
+
+          <p id="love-verdict-text" class="text-xs sm:text-sm text-gray-400 text-center leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- CLEAN MULTI-COLUMN FOOTER                                 -->
+  <!-- ========================================================= -->
+  <footer class="w-full bg-surface border-t border-crispBorder mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-10 border-b border-crispBorder">
+        <!-- Brand Info -->
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-obsidian border border-crispBorder flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="3" y="6" width="22" height="16" rx="4" stroke="#10B981" stroke-width="2.2"/>
+                <path d="M4.5 8.5L14 15L23.5 8.5" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="14" cy="18.5" r="1.8" fill="#F59E0B"/>
+              </svg>
+            </div>
+            <span class="font-display font-extrabold text-lg text-white">Unspoken</span>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-400 max-w-sm leading-relaxed">
+            Honest, anonymous messaging with built-in safety controls, downloadable Story Cards, and social mini-games.
+          </p>
+          <p id="footer-uid" class="text-[11px] font-mono text-gray-600 break-all"></p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="font-display text-sm font-bold text-white mb-3.5">Quick Links</h4>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-gray-400">
+            <li><button type="button" data-modal="about" class="footer-modal-btn hover:text-emeraldAccent transition">About Us</button></li>
+            <li><button type="button" data-nav="ig-guide" class="nav-link hover:text-emeraldAccent transition text-left">How to Add to Instagram Story</button></li>
+            <li><button type="button" data-nav="faq" class="nav-link hover:text-emeraldAccent transition">Safety &amp; FAQ</button></li>
+            <li><button type="button" data-modal="contact" class="footer-modal-btn hover:text-emeraldAccent transition">Contact Us</button></li>
+          </ul>
+        </div>
+
+        <!-- Games -->
+        <div>
+          <h4 class="font-display text-sm font-bold text-white mb-3.5">Games</h4>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-gray-400">
+            <li><button type="button" data-open-game="friendship" class="footer-game-btn hover:text-emeraldAccent transition">Friendship Test</button></li>
+            <li><button type="button" data-open-game="truth" class="footer-game-btn hover:text-emeraldAccent transition">Truth or Dare</button></li>
+            <li><button type="button" data-open-game="love" class="footer-game-btn hover:text-emeraldAccent transition">Love Calculator</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Legal Row -->
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        <div>© 2026 <span class="text-gray-300 font-semibold">Unspoken</span>. All rights reserved.</div>
+        <div class="flex items-center gap-4">
+          <button type="button" data-modal="terms" class="footer-modal-btn hover:text-emeraldAccent transition">Terms of Use</button>
+          <span class="text-gray-700">•</span>
+          <button type="button" data-modal="privacy" class="footer-modal-btn hover:text-emeraldAccent transition">Privacy Policy</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: AUTH MODAL (SIGN UP / LOGIN / DEMO)              -->
+  <!-- ========================================================= -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="u-card w-full max-w-md p-6 relative animate-in shadow-2xl">
+      <button id="auth-close-btn" type="button" aria-label="Close"
+        class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-obsidian hover:bg-surfaceHover border border-crispBorder text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
+
+      <!-- Tabs -->
+      <div class="inline-flex p-1 rounded-xl bg-obsidian border border-crispBorder mb-5">
+        <button id="auth-tab-signup" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emeraldAccent text-obsidian">Sign Up</button>
+        <button id="auth-tab-login" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white">Login</button>
+      </div>
+
+      <!-- Sign Up Form -->
+      <form id="form-signup" class="space-y-3.5">
+        <div>
+          <label for="su-username" class="block text-xs font-semibold text-gray-300 mb-1">Username (your link handle)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm">@</span>
+            <input id="su-username" type="text" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+"
+              placeholder="alex_vibes"
+              class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">Letters, numbers, and underscores only.</p>
+        </div>
+        <div>
+          <label for="su-displayname" class="block text-xs font-semibold text-gray-300 mb-1">Display Name</label>
+          <input id="su-displayname" type="text" required maxlength="28" placeholder="Alex Rivera"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+        </div>
+        <div>
+          <label for="su-password" class="block text-xs font-semibold text-gray-300 mb-1">Password</label>
+          <input id="su-password" type="password" required minlength="4" maxlength="32" placeholder="At least 4 characters"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+        </div>
+        <p id="su-error" class="hidden text-xs font-semibold text-red-400"></p>
+        <button type="submit" class="w-full py-3 rounded-xl u-btn-primary text-sm">
+          Create My Unspoken Link →
+        </button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="form-login" class="hidden space-y-3.5">
+        <div>
+          <label for="li-username" class="block text-xs font-semibold text-gray-300 mb-1">Username</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm">@</span>
+            <input id="li-username" type="text" required maxlength="24" placeholder="your_handle"
+              class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+          </div>
+        </div>
+        <div>
+          <label for="li-password" class="block text-xs font-semibold text-gray-300 mb-1">Password</label>
+          <input id="li-password" type="password" required maxlength="32" placeholder="Your password"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+        </div>
+        <p id="li-error" class="hidden text-xs font-semibold text-red-400"></p>
+        <button type="submit" class="w-full py-3 rounded-xl u-btn-primary text-sm">
+          Login to My Board →
+        </button>
+      </form>
+
+      <!-- Quick Guest / Demo Divider -->
+      <div class="mt-5 pt-4 border-t border-crispBorder text-center">
+        <button id="btn-modal-demo" type="button" class="text-xs font-semibold text-amberAccent hover:underline">
+          ⚡ Or launch an Instant Guest Demo Board
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: STORY CARD PREVIEW & PNG DOWNLOAD                -->
+  <!-- ========================================================= -->
+  <div id="story-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="u-card w-full max-w-sm p-5 relative animate-in space-y-4">
+      <button id="story-close-btn" type="button" aria-label="Close"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-obsidian border border-crispBorder text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
+
+      <h3 class="font-display text-sm font-bold text-gray-300">Shareable Story Card</h3>
+
+      <!-- Live Visual Preview (Obsidian + Emerald + Amber) -->
+      <div class="rounded-2xl overflow-hidden border border-crispBorder bg-obsidian p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <span class="font-display text-xs font-extrabold tracking-wider uppercase text-emeraldAccent">Unspoken</span>
+          <span class="px-2 py-0.5 rounded-md bg-amberAccent/15 text-amberAccent text-[10px] font-bold">ANONYMOUS</span>
+        </div>
+
+        <div class="rounded-xl bg-surface border border-crispBorder p-4 space-y-2.5">
+          <p id="story-preview-prompt" class="text-[11px] font-semibold text-emeraldAccent">Ask me anything anonymously...</p>
+          <p id="story-preview-text" class="font-display text-base sm:text-lg font-bold text-white leading-snug break-words">
+            Message text appears here.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-gray-500">
+          <span id="story-preview-handle" class="font-mono text-gray-400">@username</span>
+          <span id="story-preview-time">Just now</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-2.5">
+        <button id="btn-download-story" type="button" class="flex-1 py-3 rounded-xl u-btn-primary text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
+          <span>⬇️</span> Download PNG
+        </button>
+        <button id="btn-story-delete" type="button" class="px-4 py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-xs sm:text-sm transition">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: DELETE ACCOUNT CONFIRMATION                      -->
+  <!-- ========================================================= -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="u-card w-full max-w-sm p-6 text-center space-y-4 animate-in border-red-500/40">
+      <div class="w-12 h-12 mx-auto rounded-full bg-red-500/15 text-red-400 flex items-center justify-center text-xl">⚠️</div>
+      <h3 class="font-display text-lg font-extrabold text-white">Delete Account Permanently?</h3>
+      <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+        Your handle <strong id="del-handle-label" class="text-white font-mono">@user</strong> and all received anonymous messages will be permanently deleted.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button id="btn-del-cancel" type="button" class="py-2.5 rounded-xl u-btn-secondary text-xs sm:text-sm">Cancel</button>
+        <button id="btn-del-confirm" type="button" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm transition">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: IG STORY GUIDE MODAL                             -->
+  <!-- ========================================================= -->
+  <div id="ig-guide-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="u-card w-full max-w-lg max-h-[88vh] overflow-y-auto p-6 relative animate-in space-y-5">
+      <button id="ig-guide-close" type="button" aria-label="Close"
+        class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-obsidian border border-crispBorder text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
+
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-amberAccent">Visual Walkthrough</span>
+        <h3 class="font-display text-xl font-extrabold text-white mt-0.5">Add Your Link to Instagram Story</h3>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-4 rounded-xl bg-obsidian border border-crispBorder flex gap-3.5">
+          <span class="w-7 h-7 rounded-lg bg-emeraldAccent/15 text-emeraldAccent font-display font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h4 class="text-sm font-bold text-white">Copy Your Unspoken Link</h4>
+            <p class="text-xs text-gray-400 mt-0.5">Open <strong>My Board</strong> and tap <strong>Copy Link</strong> to grab your unique URL.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-obsidian border border-crispBorder flex gap-3.5">
+          <span class="w-7 h-7 rounded-lg bg-emeraldAccent/15 text-emeraldAccent font-display font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h4 class="text-sm font-bold text-white">Open Instagram &amp; Tap the Sticker Tray</h4>
+            <p class="text-xs text-gray-400 mt-0.5">Create a new Story with any photo or solid background, then tap the smiley square sticker icon at the top.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-obsidian border border-crispBorder flex gap-3.5">
+          <span class="w-7 h-7 rounded-lg bg-amberAccent/15 text-amberAccent font-display font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h4 class="text-sm font-bold text-white">Select the "LINK" Sticker &amp; Paste</h4>
+            <p class="text-xs text-gray-400 mt-0.5">Choose the <strong>LINK</strong> sticker, paste your Unspoken URL, and set custom sticker text like <em>"Send me anonymous messages 🤫"</em>.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-obsidian border border-crispBorder flex gap-3.5">
+          <span class="w-7 h-7 rounded-lg bg-emeraldAccent/15 text-emeraldAccent font-display font-extrabold text-xs flex items-center justify-center shrink-0">4</span>
+          <div>
+            <h4 class="text-sm font-bold text-white">Publish &amp; Share Story Cards</h4>
+            <p class="text-xs text-gray-400 mt-0.5">Post your Story! When anonymous messages arrive on your board, tap any message to download a crisp PNG Story Card to reply.</p>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-ig-guide-cta" type="button" class="w-full py-3 rounded-xl u-btn-primary text-sm">
+        Got It — Take Me to My Board
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: INFO / LEGAL / CONTACT MODAL                     -->
+  <!-- ========================================================= -->
+  <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="u-card w-full max-w-lg max-h-[86vh] overflow-y-auto p-6 relative animate-in space-y-4">
+      <button id="info-modal-close" type="button" aria-label="Close"
+        class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-obsidian border border-crispBorder text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
+      <h3 id="info-modal-title" class="font-display text-lg font-extrabold text-emeraldAccent pr-8">Title</h3>
+      <div id="info-modal-body" class="text-sm text-gray-300 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (Firebase Persistence + In-Memory Sync) -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------------------------------------------------------
+    // 1. STATE & CONSTANTS
+    // ---------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'unspoken-app';
+    const DEFAULT_PROMPT = "Ask me anything anonymously...";
+
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    let isFirebaseReady = false;
+
+    let currentAccount = null;      // Logged-in account object { username, displayName, password, prompt, paused, createdAt }
+    let allMessages = [];           // Messages for currentAccount
+    let activeFilter = 'all';       // 'all' | 'unread'
+    let activeRecipient = null;     // Recipient account for Send View
+    let activeStoryMsg = null;      // Message currently open in Story Card modal
+    let unsubscribeMessages = null; // Firestore onSnapshot unsubscriber
+
+    // In-memory fallback stores (used seamlessly if Firebase config isn't injected)
+    const memoryAccounts = {
+      unspoken_demo: {
+        username: 'unspoken_demo',
+        displayName: 'Unspoken Demo',
+        password: 'demo',
+        prompt: "Tell me anything. I'll never know it was you.",
+        paused: false,
+        createdAt: Date.now() - 86400000
+      }
+    };
+    let memoryMessages = [
+      {
+        id: 'demo-msg-1',
+        toUsername: 'unspoken_demo',
+        text: "Honestly, you always bring the best energy to every room you walk into!",
+        createdAt: Date.now() - 3600000 * 2,
+        read: false
+      },
+      {
+        id: 'demo-msg-2',
+        toUsername: 'unspoken_demo',
+        text: "What's a song you've had on repeat all week?",
+        createdAt: Date.now() - 3600000 * 5,
+        read: true
+      }
+    ];
+    const memoryQuizzes = {};
+
+    const RANDOM_QUESTIONS = [
+      "What's your honest first impression of me?",
+      "Tell me a secret you've never told anyone else.",
+      "Lowkey think you have the best music taste in our group 🎧",
+      "If you could relive one day from this year, which would it be?",
+      "What is one thing you wish people knew about you?",
+      "Not gonna lie, I admire how calm you stay under pressure.",
+      "Who is the last person who made you laugh out loud?",
+      "Drop a song that immediately reminds you of me."
+    ];
+
+    const FRIENDSHIP_QUESTIONS = [
+      {
+        q: "What's the ideal Friday night plan?",
+        options: ["Late-night drive & music", "Cozy movie marathon", "Spontaneous food run", "Gaming till 3 AM"]
+      },
+      {
+        q: "Pick the ultimate comfort drink:",
+        options: ["Iced Coffee", "Hot Chai / Tea", "Sparkling Soda", "Fruit Smoothie"]
+      },
+      {
+        q: "How fast do they usually reply to texts?",
+        options: ["Instant (< 1 min)", "Within an hour", "3-5 business days", "Replies in their head"]
+      },
+      {
+        q: "If they had a superpower, which one?",
+        options: ["Teleportation", "Mind Reading", "Time Travel", "Invisibility"]
+      },
+      {
+        q: "What's their go-to mood booster?",
+        options: ["Loud playlist", "Good food", "A long nap", "Talking to friends"]
+      }
+    ];
+
+    const TOD_DECK = {
+      classic: {
+        truth: [
+          "What's the most embarrassing thing you've done in public?",
+          "Who was your first celebrity crush?",
+          "What's the last lie you told?",
+          "Have you ever pretended to like a gift you hated?"
+        ],
+        dare: [
+          "Send a random emoji to the 3rd person in your recent chats.",
+          "Speak in a dramatic movie-trailer voice for the next 2 minutes.",
+          "Show the last photo in your camera roll.",
+          "Let the group pick your profile status for an hour."
+        ]
+      },
+      deep: {
+        truth: [
+          "What's a goal you're secretly afraid to say out loud?",
+          "Which moment in the past year changed you the most?",
+          "What's one piece of advice you wish you heard 3 years ago?",
+          "Who is someone you're grateful for but rarely tell?"
+        ],
+        dare: [
+          "Send a genuine compliment right now to a friend you haven't texted this week.",
+          "Share one thing you're genuinely proud of accomplishing.",
+          "Tell everyone the best lesson you learned the hard way.",
+          "Write down one habit you want to start tomorrow and commit to it."
+        ]
+      },
+      funny: {
+        truth: [
+          "What's the weirdest food combination you actually enjoy?",
+          "What's the pettiest reason you've ever stopped talking to someone?",
+          "Have you ever waved back at someone who wasn't waving at you?",
+          "What's the most ridiculous thing you've ever bought online at 2 AM?"
+        ],
+        dare: [
+          "Try to lick your own elbow for 10 seconds with full confidence.",
+          "Do your best impression of your favorite fictional character.",
+          "Text a friend 'I need to tell you something' and immediately follow with 'pineapple'.",
+          "Hold a completely serious face while everyone tries to make you laugh for 20 seconds."
+        ]
+      }
+    };
+
+    // ---------------------------------------------------------
+    // 2. DOM HELPERS & TOASTS
+    // ---------------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(message, type = 'success') {
+      const container = $('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-surface border-emeraldAccent/50 text-emerald-200',
+        amber: 'bg-surface border-amberAccent/50 text-amber-200',
+        error: 'bg-surface border-red-500/50 text-red-200'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 animate-in ${styles[type] || styles.success}`;
+      const icon = type === 'error' ? '✕' : type === 'amber' ? '⚡' : '✓';
+      toast.innerHTML = `<span class="font-bold">${icon}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Reliable copy helper for iframe environments
+    function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('Unable to copy automatically. Please copy manually.', 'error');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function formatRelativeTime(ts) {
+      const diff = Math.max(0, Date.now() - (ts || Date.now()));
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    function sanitizeUsername(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '');
+    }
+
+    function getShareUrl(username) {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      return `${base}?u=${encodeURIComponent(username)}`;
+    }
+
+    // ---------------------------------------------------------
+    // 3. CONFETTI EFFECT
+    // ---------------------------------------------------------
+    function fireConfetti() {
+      const canvas = $('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#10B981', '#34D399', '#F59E0B', '#FBBF24', '#F3F4F6'];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 11,
+        vy: Math.random() * -11 - 4,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25
+      }));
+
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vrot;
+          p.alpha -= 0.014;
+          if (p.alpha > 0) {
+            active = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frames++;
+        if (active && frames < 110) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // ---------------------------------------------------------
+    // 4. FIREBASE INITIALIZATION & DATA LAYER
+    // ---------------------------------------------------------
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          $('board-sync-label').textContent = 'Local session mode';
+          return;
+        }
+        const config = JSON.parse(__firebase_config);
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth BEFORE any Firestore operations
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        await new Promise((resolve) => {
+          const unsub = onAuthStateChanged(auth, (user) => {
+            if (user) {
+              firebaseUser = user;
+              isFirebaseReady = true;
+              $('footer-uid').textContent = `Session ID: ${user.uid}`;
+              unsub();
+              resolve();
+            }
+          });
+        });
+
+        // Ensure demo account exists in Firestore so quick-try works smoothly
+        const demoRef = doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_accounts', 'unspoken_demo');
+        const demoSnap = await getDoc(demoRef);
+        if (!demoSnap.exists()) {
+          await setDoc(demoRef, memoryAccounts.unspoken_demo);
+        }
+      } catch (err) {
+        console.error('Firebase init fallback:', err);
+        isFirebaseReady = false;
+      }
+    }
+
+    // Data Access Helpers (Strict RULE 1 Paths & RULE 2 Simple Queries)
+    async function fetchAccount(username) {
+      const clean = sanitizeUsername(username);
+      if (!clean) return null;
+      if (isFirebaseReady && firebaseUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_accounts', clean);
+          const snap = await getDoc(ref);
+          return snap.exists() ? snap.data() : null;
+        } catch (err) {
+          console.error('fetchAccount error:', err);
+          return memoryAccounts[clean] || null;
+        }
+      }
+      return memoryAccounts[clean] || null;
+    }
+
+    async function saveAccount(accountObj) {
+      const clean = sanitizeUsername(accountObj.username);
+      accountObj.username = clean;
+      memoryAccounts[clean] = { ...accountObj };
+      if (isFirebaseReady && firebaseUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_accounts', clean);
+          await setDoc(ref, accountObj);
+        } catch (err) {
+          console.error('saveAccount error:', err);
+        }
+      }
+    }
+
+    async function removeAccountAndMessages(username) {
+      const clean = sanitizeUsername(username);
+      delete memoryAccounts[clean];
+      const toDelete = allMessages.filter((m) => m.toUsername === clean);
+      memoryMessages = memoryMessages.filter((m) => m.toUsername !== clean);
+
+      if (isFirebaseReady && firebaseUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_accounts', clean));
+          for (const msg of toDelete) {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_messages', msg.id));
+          }
+        } catch (err) {
+          console.error('removeAccount error:', err);
+        }
+      }
+    }
+
+    async function sendAnonymousMessage(toUsername, text) {
+      const payload = {
+        toUsername: sanitizeUsername(toUsername),
+        text: text.trim(),
+        createdAt: Date.now(),
+        read: false
+      };
+      if (isFirebaseReady && firebaseUser) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'unspoken_messages');
+          await addDoc(colRef, payload);
+          return;
+        } catch (err) {
+          console.error('sendMessage error:', err);
+        }
+      }
+      memoryMessages.unshift({ id: 'local-' + Date.now() + Math.random().toString(36).slice(2, 6), ...payload });
+      if (currentAccount && currentAccount.username === payload.toUsername) {
+        allMessages = memoryMessages.filter((m) => m.toUsername === currentAccount.username);
+        renderBoardMessages();
+      }
+    }
+
+    async function markMessageRead(msgId) {
+      const target = allMessages.find((m) => m.id === msgId);
+      if (!target || target.read) return;
+      target.read = true;
+      const mem = memoryMessages.find((m) => m.id === msgId);
+      if (mem) mem.read = true;
+      renderBoardMessages();
+
+      if (isFirebaseReady && firebaseUser && !msgId.startsWith('local-') && !msgId.startsWith('demo-')) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_messages', msgId), { read: true });
+        } catch (err) {
+          console.error('markRead error:', err);
+        }
+      }
+    }
+
+    async function deleteSingleMessage(msgId) {
+      allMessages = allMessages.filter((m) => m.id !== msgId);
+      memoryMessages = memoryMessages.filter((m) => m.id !== msgId);
+      renderBoardMessages();
+
+      if (isFirebaseReady && firebaseUser && !msgId.startsWith('local-') && !msgId.startsWith('demo-')) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_messages', msgId));
+        } catch (err) {
+          console.error('deleteSingleMessage error:', err);
+        }
+      }
+    }
+
+    function subscribeToMessages(username) {
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+      const clean = sanitizeUsername(username);
+
+      if (isFirebaseReady && firebaseUser) {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'unspoken_messages');
+        // RULE 2: Fetch collection without orderBy/where and filter/sort in JS
+        unsubscribeMessages = onSnapshot(
+          colRef,
+          (snapshot) => {
+            const fetched = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data.toUsername === clean) {
+                fetched.push({ id: docSnap.id, ...data });
+              }
+            });
+            fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            allMessages = fetched;
+            renderBoardMessages();
+          },
+          (error) => {
+            console.error('onSnapshot messages error:', error);
+          }
+        );
+      } else {
+        allMessages = memoryMessages
+          .filter((m) => m.toUsername === clean)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderBoardMessages();
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. NAVIGATION & VIEW ROUTER
+    // ---------------------------------------------------------
+    const VIEWS = ['view-home', 'view-board', 'view-profile', 'view-send', 'view-games'];
+
+    function showView(viewId) {
+      VIEWS.forEach((id) => {
+        const el = $(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavState() {
+      const loggedIn = Boolean(currentAccount);
+      $('nav-auth-out').classList.toggle('hidden', loggedIn);
+      $('nav-auth-in').classList.toggle('hidden', !loggedIn);
+      $('nav-auth-in').classList.toggle('flex', loggedIn);
+
+      if (loggedIn) {
+        const unreadCount = allMessages.filter((m) => !m.read).length;
+        const badge = $('nav-unread-badge');
+        badge.textContent = unreadCount;
+        badge.classList.toggle('hidden', unreadCount === 0);
+      }
+    }
+
+    function openBoardView() {
+      if (!currentAccount) {
+        openAuthModal('login');
+        return;
+      }
+      $('board-display-name').textContent = currentAccount.displayName;
+      $('board-username-label').textContent = `@${currentAccount.username}`;
+      $('board-prompt-preview').textContent = `"${currentAccount.prompt || DEFAULT_PROMPT}"`;
+      $('board-share-url').value = getShareUrl(currentAccount.username);
+
+      const pill = $('board-status-pill');
+      if (currentAccount.paused) {
+        pill.textContent = 'Paused';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amberAccent/15 text-amberAccent border border-amberAccent/30';
+      } else {
+        pill.textContent = 'Accepting Messages';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30';
+      }
+
+      renderBoardMessages();
+      showView('view-board');
+    }
+
+    function openProfileView() {
+      if (!currentAccount) {
+        openAuthModal('login');
+        return;
+      }
+      $('prof-display-name').value = currentAccount.displayName;
+      $('prof-prompt').value = currentAccount.prompt || DEFAULT_PROMPT;
+      $('toggle-pause-messages').checked = Boolean(currentAccount.paused);
+      $('pause-toggle-text').textContent = currentAccount.paused ? 'Paused' : 'Active';
+      $('pause-toggle-text').className = `ml-2.5 text-xs font-bold w-14 ${currentAccount.paused ? 'text-amberAccent' : 'text-emeraldAccent'}`;
+      $('profile-password-form').reset();
+      showView('view-profile');
+    }
+
+    async function openSendView(username) {
+      const clean = sanitizeUsername(username);
+      if (!clean) {
+        showToast('Please enter a valid username.', 'error');
+        return;
+      }
+      const account = await fetchAccount(clean);
+      if (!account) {
+        showToast(`No Unspoken board found for @${clean}`, 'error');
+        return;
+      }
+      activeRecipient = account;
+      $('send-avatar').textContent = (account.displayName || account.username).charAt(0).toUpperCase();
+      $('send-display-name').textContent = account.displayName || account.username;
+      $('send-username').textContent = `@${account.username}`;
+      $('send-prompt-text').textContent = account.prompt || DEFAULT_PROMPT;
+      $('send-message-input').value = '';
+      $('send-char-counter').textContent = '0 / 300';
+
+      $('send-composer-card').classList.remove('hidden');
+      $('send-success-card').classList.add('hidden');
+
+      const isPaused = Boolean(account.paused);
+      $('send-active-body').classList.toggle('hidden', isPaused);
+      $('send-paused-body').classList.toggle('hidden', !isPaused);
+
+      showView('view-send');
+    }
+
+    // ---------------------------------------------------------
+    // 6. BOARD MESSAGES RENDERING & STORY CARD PNG EXPORT
+    // ---------------------------------------------------------
+    function renderBoardMessages() {
+      updateNavState();
+      const grid = $('board-messages-grid');
+      const empty = $('board-empty-state');
+      const filtered = activeFilter === 'unread' ? allMessages.filter((m) => !m.read) : allMessages;
+
+      $('board-msg-total').textContent = `(${allMessages.length})`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = '';
+
+      filtered.forEach((msg) => {
+        const card = document.createElement('div');
+        card.className = `u-card p-5 flex flex-col justify-between gap-4 cursor-pointer transition hover:border-emeraldAccent/50 ${
+          !msg.read ? 'border-emeraldAccent/40 bg-surfaceHover/50' : ''
+        }`;
+
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${!msg.read
+                  ? '<span class="w-2 h-2 rounded-full bg-emeraldAccent"></span><span class="text-[11px] font-bold uppercase tracking-wider text-emeraldAccent">New Secret</span>'
+                  : '<span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Anonymous</span>'
+                }
+              </div>
+              <span class="text-[11px] text-gray-500">${escapeHtml(formatRelativeTime(msg.createdAt))}</span>
+            </div>
+            <p class="text-sm sm:text-base font-medium text-gray-100 leading-relaxed break-words">${escapeHtml(msg.text)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-crispBorder/80">
+            <button type="button" class="btn-open-story text-xs font-bold text-emeraldAccent hover:text-emerald-300 inline-flex items-center gap-1">
+              <span>🖼️</span> Story Card
+            </button>
+            <button type="button" class="btn-del-msg text-xs font-semibold text-gray-500 hover:text-red-400 transition px-2 py-1 rounded-lg hover:bg-red-500/10">
+              Delete
+            </button>
+          </div>
+        `;
+
+        // Open Story Card modal on card click
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.btn-del-msg')) return;
+          openStoryModal(msg);
+        });
+
+        // Individual Delete button
+        card.querySelector('.btn-del-msg').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await deleteSingleMessage(msg.id);
+          showToast('Message deleted.', 'amber');
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function openStoryModal(msg) {
+      activeStoryMsg = msg;
+      markMessageRead(msg.id);
+      $('story-preview-prompt').textContent = currentAccount?.prompt || DEFAULT_PROMPT;
+      $('story-preview-text').textContent = msg.text;
+      $('story-preview-handle').textContent = `@${currentAccount?.username || 'unspoken'}`;
+      $('story-preview-time').textContent = formatRelativeTime(msg.createdAt);
+      $('story-modal').classList.remove('hidden');
+    }
+
+    function downloadStoryCardPNG() {
+      if (!activeStoryMsg || !currentAccount) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Dark Obsidian Background
+      ctx.fillStyle = '#0B0F17';
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // Subtle Emerald Radial Glow at top
+      const glow = ctx.createRadialGradient(540, 260, 40, 540, 260, 760);
+      glow.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+      glow.addColorStop(1, 'rgba(11, 15, 23, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // 2. Top Brand Pill
+      ctx.fillStyle = '#131A26';
+      roundRect(ctx, 360, 240, 360, 84, 42);
+      ctx.fill();
+      ctx.strokeStyle = '#1F2937';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#10B981';
+      ctx.font = '800 36px "Plus Jakarta Sans", Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('UNSPOKEN', 540, 295);
+
+      // 3. Central Message Card
+      const cardX = 90;
+      const cardY = 500;
+      const cardW = 900;
+      const cardH = 820;
+
+      ctx.fillStyle = '#131A26';
+      roundRect(ctx, cardX, cardY, cardW, cardH, 44);
+      ctx.fill();
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Amber Badge inside card
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+      roundRect(ctx, 390, cardY + 56, 300, 58, 29);
+      ctx.fill();
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = '700 24px Inter, sans-serif';
+      ctx.fillText('ANONYMOUS MESSAGE', 540, cardY + 94);
+
+      // Prompt Text
+      ctx.fillStyle = '#10B981';
+      ctx.font = '600 32px Inter, sans-serif';
+      wrapCanvasText(ctx, currentAccount.prompt || DEFAULT_PROMPT, 540, cardY + 185, 760, 44, 2);
+
+      // Divider
+      ctx.strokeStyle = '#1F2937';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 70, cardY + 285);
+      ctx.lineTo(cardX + cardW - 70, cardY + 285);
+      ctx.stroke();
+
+      // Secret Message Text
+      ctx.fillStyle = '#F9FAFB';
+      ctx.font = '700 50px "Plus Jakarta Sans", Inter, sans-serif';
+      wrapCanvasText(ctx, `"${activeStoryMsg.text}"`, 540, cardY + 390, 760, 68, 6);
+
+      // 4. Footer Callout
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = '600 34px Inter, sans-serif';
+      ctx.fillText(`Send @${currentAccount.username} an anonymous message`, 540, 1520);
+
+      ctx.fillStyle = '#10B981';
+      ctx.font = '700 30px monospace';
+      ctx.fillText(`unspoken • ?u=${currentAccount.username}`, 540, 1580);
+
+      // Trigger PNG Download
+      const link = document.createElement('a');
+      link.download = `unspoken-${currentAccount.username}-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Story Card PNG downloaded!', 'success');
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text).split(' ');
+      let line = '';
+      let lineCount = 0;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          lineCount++;
+          if (lineCount >= maxLines) {
+            ctx.fillText(line.trim() + '...', x, y);
+            return;
+          }
+          ctx.fillText(line.trim(), x, y);
+          line = words[i] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+    }
+
+    // ---------------------------------------------------------
+    // 7. AUTHENTICATION (SIGN UP, LOGIN, DEMO, LOGOUT)
+    // ---------------------------------------------------------
+    function openAuthModal(tab = 'signup') {
+      $('auth-modal').classList.remove('hidden');
+      $('su-error').classList.add('hidden');
+      $('li-error').classList.add('hidden');
+      switchAuthTab(tab);
+    }
+
+    function switchAuthTab(tab) {
+      const isSignup = tab === 'signup';
+      $('form-signup').classList.toggle('hidden', !isSignup);
+      $('form-login').classList.toggle('hidden', isSignup);
+
+      $('auth-tab-signup').className = isSignup
+        ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emeraldAccent text-obsidian'
+        : 'px-4 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white';
+      $('auth-tab-login').className = !isSignup
+        ? 'px-4 py-1.5 rounded-lg text-xs font-bold bg-emeraldAccent text-obsidian'
+        : 'px-4 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white';
+    }
+
+    function loginIntoAccount(account) {
+      currentAccount = account;
+      $('auth-modal').classList.add('hidden');
+      subscribeToMessages(account.username);
+      updateNavState();
+      openBoardView();
+    }
+
+    async function launchDemoAccount() {
+      const demoAcc = await fetchAccount('unspoken_demo');
+      if (demoAcc) {
+        loginIntoAccount(demoAcc);
+        showToast('Logged into Demo Board (@unspoken_demo)!', 'amber');
+      } else {
+        await saveAccount(memoryAccounts.unspoken_demo);
+        loginIntoAccount(memoryAccounts.unspoken_demo);
+        showToast('Demo Board ready!', 'amber');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 8. MINI-GAMES LOGIC
+    // ---------------------------------------------------------
+    function openGamesHub(gameKey = 'friendship') {
+      showView('view-games');
+      switchGameTab(gameKey);
+    }
+
+    function switchGameTab(gameKey) {
+      ['friendship', 'truth', 'love'].forEach((key) => {
+        $(`game-panel-${key}`).classList.toggle('hidden', key !== gameKey);
+      });
+      document.querySelectorAll('.game-tab-btn').forEach((btn) => {
+        const active = btn.dataset.gameTab === gameKey;
+        btn.className = active
+          ? 'game-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emeraldAccent text-obsidian transition'
+          : 'game-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-surface border border-crispBorder text-gray-300 hover:text-white transition';
+      });
+    }
+
+    // --- GAME 1: FRIENDSHIP TEST ---
+    let ftActiveQuiz = null;
+    let ftCurrentIdx = 0;
+    let ftScore = 0;
+    let ftLastCreatedCode = '';
+
+    function buildCreateQuizForm() {
+      const container = $('ft-create-questions');
+      container.innerHTML = '';
+      FRIENDSHIP_QUESTIONS.forEach((item, idx) => {
+        const block = document.createElement('div');
+        block.className = 'p-4 rounded-xl bg-obsidian border border-crispBorder space-y-2.5';
+        block.innerHTML = `
+          <p class="text-xs sm:text-sm font-bold text-white">${idx + 1}. ${escapeHtml(item.q)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${item.options.map((opt, optIdx) => `
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-surface border border-crispBorder cursor-pointer hover:border-emeraldAccent/50 text-xs text-gray-200">
+                <input type="radio" name="ft-q-${idx}" value="${optIdx}" ${optIdx === 0 ? 'checked' : ''} class="accent-emerald-500" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    function startFriendshipQuiz(quizObj) {
+      ftActiveQuiz = quizObj;
+      ftCurrentIdx = 0;
+      ftScore = 0;
+      $('ft-start-screen').classList.add('hidden');
+      $('ft-result').classList.add('hidden');
+      $('ft-runner').classList.remove('hidden');
+      $('ft-quiz-title').textContent = quizObj.title;
+      renderFriendshipQuestion();
+    }
+
+    function renderFriendshipQuestion() {
+      const qData = FRIENDSHIP_QUESTIONS[ftCurrentIdx];
+      $('ft-progress-label').textContent = `Question ${ftCurrentIdx + 1} / ${FRIENDSHIP_QUESTIONS.length}`;
+      $('ft-progress-bar').style.width = `${((ftCurrentIdx + 1) / FRIENDSHIP_QUESTIONS.length) * 100}%`;
+      $('ft-question-text').textContent = qData.q;
+
+      const optWrap = $('ft-options-container');
+      optWrap.innerHTML = '';
+      qData.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-3.5 rounded-xl bg-obsidian hover:bg-emeraldAccent/15 border border-crispBorder hover:border-emeraldAccent text-left text-xs sm:text-sm font-semibold text-gray-200 transition';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (idx === ftActiveQuiz.answers[ftCurrentIdx]) ftScore++;
+          ftCurrentIdx++;
+          if (ftCurrentIdx < FRIENDSHIP_QUESTIONS.length) {
+            renderFriendshipQuestion();
+          } else {
+            showFriendshipResult();
+          }
+        });
+        optWrap.appendChild(btn);
+      });
+    }
+
+    function showFriendshipResult() {
+      const pct = Math.round((ftScore / FRIENDSHIP_QUESTIONS.length) * 100);
+      $('ft-runner').classList.add('hidden');
+      $('ft-result').classList.remove('hidden');
+      $('ft-score-circle').textContent = `${pct}%`;
+
+      let title = 'Acquaintance Vibes';
+      let desc = `You matched ${ftScore} out of 5 answers on ${ftActiveQuiz.title}. Time for a coffee catch-up!`;
+      if (pct >= 80) {
+        title = 'Certified Ride-or-Die! 🏆';
+        desc = `Incredible! You nailed ${ftScore} out of 5 on ${ftActiveQuiz.title}. Practically telepathic.`;
+        fireConfetti();
+      } else if (pct >= 60) {
+        title = 'Solid Bestie Energy ✨';
+        desc = `Nice work! ${ftScore} out of 5 matched on ${ftActiveQuiz.title}. You really know your stuff.`;
+      }
+      $('ft-result-title').textContent = title;
+      $('ft-result-desc').textContent = desc;
+    }
+
+    // --- GAME 2: TRUTH OR DARE ---
+    let todCategory = 'classic';
+
+    function drawTodCard(mode) {
+      const chosenType = mode === 'random' ? (Math.random() < 0.5 ? 'truth' : 'dare') : mode;
+      const list = TOD_DECK[todCategory][chosenType];
+      const prompt = list[Math.floor(Math.random() * list.length)];
+      const card = $('tod-card');
+
+      card.classList.add('is-flipping');
+      setTimeout(() => {
+        const badge = $('tod-card-badge');
+        badge.textContent = `${todCategory.toUpperCase()} • ${chosenType.toUpperCase()}`;
+        badge.className = chosenType === 'truth'
+          ? 'px-3 py-1 rounded-full bg-emeraldAccent/15 border border-emeraldAccent/40 text-[11px] font-bold uppercase tracking-widest text-emeraldAccent mb-4'
+          : 'px-3 py-1 rounded-full bg-amberAccent/15 border border-amberAccent/40 text-[11px] font-bold uppercase tracking-widest text-amberAccent mb-4';
+        $('tod-card-text').textContent = prompt;
+        card.classList.remove('is-flipping');
+      }, 210);
+    }
+
+    // --- GAME 3: LOVE CALCULATOR ---
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function calculateLove(n1, n2) {
+      const sorted = [n1.trim().toLowerCase(), n2.trim().toLowerCase()].sort().join('::');
+      const base = hashString(sorted);
+      const score = 45 + (base % 55); // 45% to 99%
+      const trust = 50 + ((base >> 3) % 50);
+      const vibe = 55 + ((base >> 6) % 45);
+      const chaos = 20 + ((base >> 9) % 79);
+
+      let badge = 'Interesting Spark';
+      let verdict = 'You two have an intriguing dynamic—give it a little time and conversation!';
+      if (score >= 88) {
+        badge = 'Unstoppable Match';
+        verdict = 'Off-the-charts synergy. You finish each other’s sentences and match each other’s energy effortlessly.';
+        fireConfetti();
+      } else if (score >= 72) {
+        badge = 'Power Duo';
+        verdict = 'Strong chemistry with just the right amount of playful banter to keep things exciting.';
+      }
+
+      $('love-result-box').classList.remove('hidden');
+      $('love-pair-label').textContent = `${n1.trim()} + ${n2.trim()}`;
+      $('love-verdict-badge').textContent = badge;
+      $('love-score-num').textContent = `${score}%`;
+      $('love-metric-trust').textContent = `${trust}%`;
+      $('love-metric-vibe').textContent = `${vibe}%`;
+      $('love-metric-chaos').textContent = `${chaos}%`;
+      $('love-verdict-text').textContent = verdict;
+
+      $('love-progress-bar').style.width = '0%';
+      requestAnimationFrame(() => {
+        $('love-progress-bar').style.width = `${score}%`;
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 9. SUPPORT & LEGAL MODALS
+    // ---------------------------------------------------------
+    function openInfoModal(key) {
+      const titleEl = $('info-modal-title');
+      const bodyEl = $('info-modal-body');
+
+      if (key === 'about') {
+        titleEl.textContent = 'About Unspoken';
+        bodyEl.innerHTML = `
+          <p>Unspoken is a modern, privacy-first anonymous messaging platform built so friends and followers can share honest questions, compliments, and confessions without friction.</p>
+          <p>Every board owner stays in complete control with instant message deletion, a one-tap Pause switch, downloadable Story Cards, and permanent account deletion.</p>
+        `;
+      } else if (key === 'terms') {
+        titleEl.textContent = 'Terms of Use';
+        bodyEl.innerHTML = `
+          <p>By using Unspoken, you agree not to submit harassing, threatening, hateful, or illegal messages. Board owners may delete any message or remove their board permanently at any time.</p>
+          <p>Unspoken is provided for friendly communication and entertainment.</p>
+        `;
+      } else if (key === 'privacy') {
+        titleEl.textContent = 'Privacy Policy';
+        bodyEl.innerHTML = `
+          <p>Senders are never required to create an account or submit personal information when sending an anonymous message.</p>
+          <p>Board owners can permanently erase their account and all associated messages directly from the Profile &amp; Safety page.</p>
+        `;
+      } else if (key === 'contact') {
+        titleEl.textContent = 'Contact Us & Feedback';
+        bodyEl.innerHTML = `
+          <p class="text-xs text-gray-400">Have a suggestion, bug report, or safety question? Send us a quick note below.</p>
+          <form id="contact-feedback-form" class="space-y-3 pt-1">
+            <input id="contact-email" type="email" required placeholder="Your email (optional reply)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent" />
+            <textarea id="contact-msg" rows="3" required maxlength="400" placeholder="How can we help?"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-crispBorder text-sm text-white focus:outline-none focus:border-emeraldAccent resize-none"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl u-btn-primary text-sm">Send Feedback</button>
+          </form>
+        `;
+        setTimeout(() => {
+          const form = $('contact-feedback-form');
+          if (form) {
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const email = $('contact-email').value.trim();
+              const msg = $('contact-msg').value.trim();
+              if (isFirebaseReady && firebaseUser) {
+                try {
+                  await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'unspoken_feedback'), {
+                    email,
+                    message: msg,
+                    createdAt: Date.now()
+                  });
+                } catch (err) {
+                  console.error('feedback save error:', err);
+                }
+              }
+              $('info-modal').classList.add('hidden');
+              showToast('Thanks! Your feedback has been received.', 'success');
+            });
+          }
+        }, 0);
+      }
+
+      $('info-modal').classList.remove('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 10. EVENT LISTENERS WIRING
+    // ---------------------------------------------------------
+    function bindEvents() {
+      // Navigation links
+      $('nav-logo-btn').addEventListener('click', () => showView('view-home'));
+      document.querySelectorAll('.nav-link').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dest = btn.dataset.nav;
+          if (dest === 'home') showView('view-home');
+          else if (dest === 'games') openGamesHub('friendship');
+          else if (dest === 'ig-guide') $('ig-guide-modal').classList.remove('hidden');
+          else if (dest === 'faq') {
+            showView('view-home');
+            setTimeout(() => $('faq-section').scrollIntoView({ behavior: 'smooth' }), 60);
+          }
+        });
+      });
+
+      // Auth triggers
+      $('btn-nav-login').addEventListener('click', () => openAuthModal('login'));
+      $('btn-nav-signup').addEventListener('click', () => openAuthModal('signup'));
+      $('btn-hero-create').addEventListener('click', () => currentAccount ? openBoardView() : openAuthModal('signup'));
+      $('btn-bottom-cta').addEventListener('click', () => currentAccount ? openBoardView() : openAuthModal('signup'));
+      $('btn-hero-demo').addEventListener('click', launchDemoAccount);
+      $('btn-modal-demo').addEventListener('click', launchDemoAccount);
+
+      $('btn-nav-board').addEventListener('click', openBoardView);
+      $('btn-nav-profile').addEventListener('click', openProfileView);
+      $('btn-nav-logout').addEventListener('click', () => {
+        if (unsubscribeMessages) unsubscribeMessages();
+        currentAccount = null;
+        allMessages = [];
+        updateNavState();
+        showView('view-home');
+        showToast('Logged out successfully.', 'amber');
+      });
+
+      // Auth Modal Controls
+      $('auth-close-btn').addEventListener('click', () => $('auth-modal').classList.add('hidden'));
+      $('auth-tab-signup').addEventListener('click', () => switchAuthTab('signup'));
+      $('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
+
+      // Sign Up Submit
+      $('form-signup').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = $('su-error');
+        errEl.classList.add('hidden');
+
+        const username = sanitizeUsername($('su-username').value);
+        const displayName = $('su-displayname').value.trim();
+        const password = $('su-password').value;
+
+        if (username.length < 3) {
+          errEl.textContent = 'Username must be at least 3 valid characters.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const existing = await fetchAccount(username);
+        if (existing) {
+          errEl.textContent = `Username @${username} is already taken. Try another or Login.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const newAcc = {
+          username,
+          displayName,
+          password,
+          prompt: DEFAULT_PROMPT,
+          paused: false,
+          createdAt: Date.now()
+        };
+        await saveAccount(newAcc);
+        $('form-signup').reset();
+        loginIntoAccount(newAcc);
+        fireConfetti();
+        showToast(`Welcome @${username}! Your link is ready.`, 'success');
+      });
+
+      // Login Submit
+      $('form-login').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = $('li-error');
+        errEl.classList.add('hidden');
+
+        const username = sanitizeUsername($('li-username').value);
+        const password = $('li-password').value;
+        const account = await fetchAccount(username);
+
+        if (!account || account.password !== password) {
+          errEl.textContent = 'Invalid username or password.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        $('form-login').reset();
+        loginIntoAccount(account);
+        showToast(`Welcome back, ${account.displayName}!`, 'success');
+      });
+
+      // Home Username Lookup
+      $('home-lookup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        openSendView($('home-lookup-input').value);
+      });
+      $('btn-try-sample-user').addEventListener('click', () => openSendView('unspoken_demo'));
+
+      // FAQ Accordion
+      document.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const body = btn.nextElementSibling;
+          const icon = btn.querySelector('.faq-icon');
+          const isOpen = !body.classList.contains('hidden');
+          body.classList.toggle('hidden', isOpen);
+          icon.textContent = isOpen ? '+' : '−';
+        });
+      });
+
+      // Board View Actions
+      $('btn-board-to-profile').addEventListener('click', openProfileView);
+      $('btn-copy-link').addEventListener('click', () => {
+        copyTextToClipboard($('board-share-url').value, 'Anonymous link copied!');
+      });
+      $('btn-share-wa').addEventListener('click', () => {
+        if (!currentAccount) return;
+        const url = getShareUrl(currentAccount.username);
+        const text = `Tell me anything anonymously — I'll never know it was you! 🤫\n${url}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      });
+      $('btn-preview-link').addEventListener('click', () => {
+        if (currentAccount) openSendView(currentAccount.username);
+      });
+
+      $('filter-all-btn').addEventListener('click', () => {
+        activeFilter = 'all';
+        $('filter-all-btn').className = 'px-3 py-1.5 rounded-lg bg-emeraldAccent text-obsidian font-bold transition';
+        $('filter-unread-btn').className = 'px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition';
+        renderBoardMessages();
+      });
+      $('filter-unread-btn').addEventListener('click', () => {
+        activeFilter = 'unread';
+        $('filter-unread-btn').className = 'px-3 py-1.5 rounded-lg bg-emeraldAccent text-obsidian font-bold transition';
+        $('filter-all-btn').className = 'px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition';
+        renderBoardMessages();
+      });
+
+      // Profile & Safety Actions
+      $('btn-profile-back').addEventListener('click', openBoardView);
+      document.querySelectorAll('.prompt-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          $('prof-prompt').value = chip.textContent;
+        });
+      });
+
+      $('profile-identity-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentAccount) return;
+        currentAccount.displayName = $('prof-display-name').value.trim();
+        currentAccount.prompt = $('prof-prompt').value.trim() || DEFAULT_PROMPT;
+        await saveAccount(currentAccount);
+        showToast('Profile settings saved!', 'success');
+      });
+
+      $('toggle-pause-messages').addEventListener('change', async (e) => {
+        if (!currentAccount) return;
+        currentAccount.paused = e.target.checked;
+        $('pause-toggle-text').textContent = currentAccount.paused ? 'Paused' : 'Active';
+        $('pause-toggle-text').className = `ml-2.5 text-xs font-bold w-14 ${currentAccount.paused ? 'text-amberAccent' : 'text-emeraldAccent'}`;
+        await saveAccount(currentAccount);
+        showToast(currentAccount.paused ? 'Incoming messages paused.' : 'Incoming messages active!', currentAccount.paused ? 'amber' : 'success');
+      });
+
+      $('profile-password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentAccount) return;
+        const curr = $('prof-curr-pass').value;
+        const next = $('prof-new-pass').value;
+        const conf = $('prof-confirm-pass').value;
+
+        if (curr !== currentAccount.password) {
+          showToast('Current password is incorrect.', 'error');
+          return;
+        }
+        if (next !== conf) {
+          showToast('New passwords do not match.', 'error');
+          return;
+        }
+        currentAccount.password = next;
+        await saveAccount(currentAccount);
+        $('profile-password-form').reset();
+        showToast('Password updated successfully!', 'success');
+      });
+
+      // Delete Account Modal
+      $('btn-open-delete-modal').addEventListener('click', () => {
+        if (!currentAccount) return;
+        $('del-handle-label').textContent = `@${currentAccount.username}`;
+        $('delete-modal').classList.remove('hidden');
+      });
+      $('btn-del-cancel').addEventListener('click', () => $('delete-modal').classList.add('hidden'));
+      $('btn-del-confirm').addEventListener('click', async () => {
+        if (!currentAccount) return;
+        const userToDelete = currentAccount.username;
+        if (unsubscribeMessages) unsubscribeMessages();
+        await removeAccountAndMessages(userToDelete);
+        currentAccount = null;
+        allMessages = [];
+        $('delete-modal').classList.add('hidden');
+        updateNavState();
+        showView('view-home');
+        showToast(`Account @${userToDelete} permanently deleted.`, 'amber');
+      });
+
+      // Send View Actions
+      $('send-message-input').addEventListener('input', (e) => {
+        $('send-char-counter').textContent = `${e.target.value.length} / 300`;
+      });
+      $('btn-random-prompt').addEventListener('click', () => {
+        const pick = RANDOM_QUESTIONS[Math.floor(Math.random() * RANDOM_QUESTIONS.length)];
+        $('send-message-input').value = pick;
+        $('send-char-counter').textContent = `${pick.length} / 300`;
+      });
+      $('btn-submit-secret').addEventListener('click', async () => {
+        if (!activeRecipient) return;
+        const text = $('send-message-input').value.trim();
+        if (!text) {
+          showToast('Write a secret message first!', 'error');
+          return;
+        }
+        await sendAnonymousMessage(activeRecipient.username, text);
+        $('sent-recipient-label').textContent = `@${activeRecipient.username}`;
+        $('send-composer-card').classList.add('hidden');
+        $('send-success-card').classList.remove('hidden');
+        fireConfetti();
+      });
+      $('btn-send-another').addEventListener('click', () => {
+        $('send-message-input').value = '';
+        $('send-char-counter').textContent = '0 / 300';
+        $('send-success-card').classList.add('hidden');
+        $('send-composer-card').classList.remove('hidden');
+      });
+      $('btn-get-own-link').addEventListener('click', () => currentAccount ? openBoardView() : openAuthModal('signup'));
+      $('btn-send-go-home').addEventListener('click', () => showView('view-home'));
+
+      // Story Modal Actions
+      $('story-close-btn').addEventListener('click', () => $('story-modal').classList.add('hidden'));
+      $('btn-download-story').addEventListener('click', downloadStoryCardPNG);
+      $('btn-story-delete').addEventListener('click', async () => {
+        if (!activeStoryMsg) return;
+        await deleteSingleMessage(activeStoryMsg.id);
+        $('story-modal').classList.add('hidden');
+        showToast('Message deleted.', 'amber');
+      });
+
+      // Games Tabs & Footer Game Shortcuts
+      document.querySelectorAll('.game-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchGameTab(btn.dataset.gameTab));
+      });
+      document.querySelectorAll('.footer-game-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openGamesHub(btn.dataset.openGame));
+      });
+
+      // Friendship Test Events
+      $('ft-mode-play').addEventListener('click', () => {
+        $('ft-play-section').classList.remove('hidden');
+        $('ft-create-section').classList.add('hidden');
+        $('ft-mode-play').className = 'px-3.5 py-1.5 rounded-lg bg-emeraldAccent text-obsidian';
+        $('ft-mode-create').className = 'px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white';
+      });
+      $('ft-mode-create').addEventListener('click', () => {
+        $('ft-play-section').classList.add('hidden');
+        $('ft-create-section').classList.remove('hidden');
+        $('ft-mode-create').className = 'px-3.5 py-1.5 rounded-lg bg-emeraldAccent text-obsidian';
+        $('ft-mode-play').className = 'px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white';
+      });
+
+      $('btn-ft-play-default').addEventListener('click', () => {
+        startFriendshipQuiz({
+          title: 'Unspoken Bestie Challenge',
+          answers: [0, 0, 0, 0, 0]
+        });
+      });
+
+      $('ft-load-code-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = $('ft-code-input').value.trim().toUpperCase();
+        if (!code) return;
+        let quiz = memoryQuizzes[code] || null;
+        if (!quiz && isFirebaseReady && firebaseUser) {
+          try {
+            const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_quizzes', code));
+            if (snap.exists()) quiz = snap.data();
+          } catch (err) {
+            console.error('loadQuiz error:', err);
+          }
+        }
+        if (!quiz) {
+          showToast(`Quiz code "${code}" not found.`, 'error');
+          return;
+        }
+        startFriendshipQuiz(quiz);
+      });
+
+      $('ft-create-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const creator = $('ft-creator-name').value.trim();
+        const answers = FRIENDSHIP_QUESTIONS.map((_, idx) => {
+          const checked = document.querySelector(`input[name="ft-q-${idx}"]:checked`);
+          return checked ? Number(checked.value) : 0;
+        });
+        const code = 'FR' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        const quizObj = {
+          code,
+          title: `${creator}'s Friendship Quiz`,
+          answers,
+          createdAt: Date.now()
+        };
+        memoryQuizzes[code] = quizObj;
+        if (isFirebaseReady && firebaseUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unspoken_quizzes', code), quizObj);
+          } catch (err) {
+            console.error('saveQuiz error:', err);
+          }
+        }
+        ftLastCreatedCode = code;
+        $('ft-generated-code').textContent = code;
+        $('ft-created-box').classList.remove('hidden');
+        showToast(`Quiz created! Code: ${code}`, 'success');
+      });
+
+      $('btn-ft-copy-code').addEventListener('click', () => {
+        copyTextToClipboard(ftLastCreatedCode, `Quiz code ${ftLastCreatedCode} copied!`);
+      });
+      $('btn-ft-play-own').addEventListener('click', () => {
+        $('ft-mode-play').click();
+        if (memoryQuizzes[ftLastCreatedCode]) startFriendshipQuiz(memoryQuizzes[ftLastCreatedCode]);
+      });
+      $('btn-ft-restart').addEventListener('click', () => {
+        $('ft-result').classList.add('hidden');
+        $('ft-start-screen').classList.remove('hidden');
+      });
+      $('btn-ft-switch-create').addEventListener('click', () => $('ft-mode-create').click());
+
+      // Truth or Dare Events
+      document.querySelectorAll('.tod-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          todCategory = btn.dataset.todCat;
+          document.querySelectorAll('.tod-cat-btn').forEach((b) => {
+            const active = b.dataset.todCat === todCategory;
+            b.className = active
+              ? 'tod-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amberAccent text-obsidian'
+              : 'tod-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-obsidian border border-crispBorder text-gray-300';
+          });
+        });
+      });
+      $('btn-tod-truth').addEventListener('click', () => drawTodCard('truth'));
+      $('btn-tod-dare').addEventListener('click', () => drawTodCard('dare'));
+      $('btn-tod-random').addEventListener('click', () => drawTodCard('random'));
+
+      $('tod-custom-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = $('tod-custom-type').value;
+        const text = $('tod-custom-input').value.trim();
+        if (!text) return;
+        TOD_DECK[todCategory][type].push(text);
+        $('tod-custom-input').value = '';
+        showToast(`Custom ${type} added to ${todCategory} deck!`, 'success');
+      });
+
+      // Love Calculator Events
+      $('love-calc-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        calculateLove($('love-name-1').value, $('love-name-2').value);
+      });
+
+      // IG Guide & Info Modals
+      $('ig-guide-close').addEventListener('click', () => $('ig-guide-modal').classList.add('hidden'));
+      $('btn-ig-guide-cta').addEventListener('click', () => {
+        $('ig-guide-modal').classList.add('hidden');
+        if (currentAccount) openBoardView();
+        else openAuthModal('signup');
+      });
+      $('info-modal-close').addEventListener('click', () => $('info-modal').classList.add('hidden'));
+      document.querySelectorAll('.footer-modal-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openInfoModal(btn.dataset.modal));
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 11. BOOTSTRAP APP
+    // ---------------------------------------------------------
+    async function bootstrap() {
+      buildCreateQuizForm();
+      bindEvents();
+      await initFirebase();
+      updateNavState();
+
+      // Auto-load public Send View if ?u=<username> is in the URL
+      const params = new URLSearchParams(window.location.search);
+      const targetUser = params.get('u');
+      if (targetUser) {
+        await openSendView(targetUser);
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
